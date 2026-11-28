@@ -2,9 +2,9 @@
 title: "FOC Motor Wire Contract"
 type: design
 status: draft
-version: 0.1.0
+version: 0.1.1
 component: wire-contract
-date: 2026-11-11
+date: 2026-11-28
 ---
 
 | Field     | Value                   |
@@ -12,9 +12,9 @@ date: 2026-11-11
 | Title     | FOC Motor Wire Contract |
 | Type      | design                  |
 | Status    | draft                   |
-| Version   | 0.1.0                   |
+| Version   | 0.1.1                   |
 | Component | wire-contract           |
-| Date      | 2026-11-11              |
+| Date      | 2026-11-28              |
 
 > **IMPORTANT — Implementation-blind document**: This document describes *behavior, structure, and
 > responsibilities* WITHOUT referencing code. **No code blocks using programming languages (C++, C,
@@ -760,11 +760,11 @@ the observer and sends the answer the observer gives. The e-foc firmware answers
 | Command              | Situation                                                                      | Answer                             |
 |----------------------|--------------------------------------------------------------------------------|------------------------------------|
 | each of the four     | Another command or a non-volatile write still outstanding                      | category error `busy`              |
-| `Align`              | The drive is not stopped, or holds no electrical parameters                    | category error `modeMismatch`      |
+| `Align`              | The drive is not stopped, or holds no electrical parameters                    | acknowledge `invalidState`         |
 | `Align`              | The alignment fails                                                            | category error `calibrationFailed` |
 | `Align`              | Interrupted by an emergency stop or a fault                                    | category error `abortedByFault`    |
 | `Align`              | The calibration record could not be stored                                     | category error `persistenceFailed` |
-| `IdentifyElectrical` | The drive is not stopped (`Idle` or `Ready`)                                   | acknowledge `invalidState`         |
+| `IdentifyElectrical` | The drive is not stopped (`Idle` or `Ready`), or refuses the identified values | acknowledge `invalidState`         |
 | `IdentifyElectrical` | No standstill, failed offset measurement, poor R/L fit or no usable pole pairs | category error `calibrationFailed` |
 | `IdentifyElectrical` | The calibration record could not be stored                                     | category error `persistenceFailed` |
 
@@ -782,7 +782,8 @@ Mode selection, `SetParameter` and `Start` in `Idle` or `Ready` also answer `bus
 `Calibrating`, `Enabled`, `Stopping` and `Fault`, `Start` answers acknowledge `invalidState`. `busy` changes
 nothing on the drive. A client sends the command again on `busy`, after a short delay.
 These answers use existing enumerators with their existing meaning; no identifier or layout changes, so the
-contract version stays.
+contract version stays. A state refusal of a commissioning command answers acknowledge `invalidState`. Older
+firmware answered category error `modeMismatch` for `Align`.
 
 An emergency stop or a fault can abandon an electrical identification before it answers. That run sends no
 answer, so a client applies its timeout. The next `IdentifyElectrical` starts afresh and does not answer `busy`.

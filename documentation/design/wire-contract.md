@@ -782,8 +782,8 @@ Mode selection, `SetParameter` and `Start` in `Idle` or `Ready` also answer `bus
 `Calibrating`, `Enabled`, `Stopping` and `Fault`, `Start` answers acknowledge `invalidState`. `busy` changes
 nothing on the drive. A client sends the command again on `busy`, after a short delay.
 These answers use existing enumerators with their existing meaning; no identifier or layout changes, so the
-contract version stays. A state refusal of a commissioning command answers acknowledge `invalidState`; firmware
-before e-foc issue 755 answered category error `modeMismatch` for `Align`.
+contract version stays. A state refusal of a commissioning command answers acknowledge `invalidState`. Older
+firmware answered category error `modeMismatch` for `Align`.
 
 An emergency stop or a fault can abandon an electrical identification before it answers. That run sends no
 answer, so a client applies its timeout. The next `IdentifyElectrical` starts afresh and does not answer `busy`.

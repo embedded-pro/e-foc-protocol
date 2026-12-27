@@ -2,9 +2,9 @@
 title: "FOC Motor Wire Contract"
 type: design
 status: draft
-version: 0.1.1
+version: 0.1.2
 component: wire-contract
-date: 2026-11-28
+date: 2026-12-27
 ---
 
 | Field     | Value                   |
@@ -12,9 +12,9 @@ date: 2026-11-28
 | Title     | FOC Motor Wire Contract |
 | Type      | design                  |
 | Status    | draft                   |
-| Version   | 0.1.1                   |
+| Version   | 0.1.2                   |
 | Component | wire-contract           |
-| Date      | 2026-11-28              |
+| Date      | 2026-12-27              |
 
 > **IMPORTANT — Implementation-blind document**: This document describes *behavior, structure, and
 > responsibilities* WITHOUT referencing code. **No code blocks using programming languages (C++, C,
@@ -390,15 +390,15 @@ tell a client which firmware a node runs, on which board, and which pack waits t
 `SetParameter` with `invalidPayload`, and travel as the float of the number. A client asks for them only when
 the node reports 2.6 or newer.
 
-| ID     | Parameter              | Unit | Value                                                                                                        | Automatic |
-|--------|------------------------|------|--------------------------------------------------------------------------------------------------------------|-----------|
-| `0xB1` | `firmwareVersionMajor` | -    | Major number of the running firmware's release version                                                       | no        |
-| `0xB2` | `firmwareVersionMinor` | -    | Minor number of the running firmware's release version                                                       | no        |
-| `0xB3` | `firmwareVersionPatch` | -    | Patch number of the running firmware's release version                                                       | no        |
-| `0xB4` | `boardKind`            | -    | `EK-TM4C1294XL 1`, `NUCLEO-G474RE 2`, `NUCLEO-H563ZI 3`, `emulated 5`, `virtual 6`; `0` unknown; `4` retired | no        |
-| `0xB5` | `stagedVersionMajor`   | -    | Major number of the release version of the pack staged for an update; `0` when none is staged                | no        |
-| `0xB6` | `stagedVersionMinor`   | -    | Minor number of the staged pack's release version; `0` when none is staged                                   | no        |
-| `0xB7` | `stagedVersionPatch`   | -    | Patch number of the staged pack's release version; `0` when none is staged                                   | no        |
+| ID     | Parameter              | Unit | Value                                                                                                                        | Automatic |
+|--------|------------------------|------|------------------------------------------------------------------------------------------------------------------------------|-----------|
+| `0xB1` | `firmwareVersionMajor` | -    | Major number of the running firmware's release version                                                                       | no        |
+| `0xB2` | `firmwareVersionMinor` | -    | Minor number of the running firmware's release version                                                                       | no        |
+| `0xB3` | `firmwareVersionPatch` | -    | Patch number of the running firmware's release version                                                                       | no        |
+| `0xB4` | `boardKind`            | -    | `EK-TM4C1294XL 1`, `NUCLEO-G474RE 2`, `NUCLEO-H563ZI 3`, `emulated 5`, `virtual 6`, `E-FOC-G474 7`; `0` unknown; `4` retired | no        |
+| `0xB5` | `stagedVersionMajor`   | -    | Major number of the release version of the pack staged for an update; `0` when none is staged                                | no        |
+| `0xB6` | `stagedVersionMinor`   | -    | Minor number of the staged pack's release version; `0` when none is staged                                                   | no        |
+| `0xB7` | `stagedVersionPatch`   | -    | Patch number of the staged pack's release version; `0` when none is staged                                                   | no        |
 
 This firmware answers all seven. The version numbers are those of the CMake project version the build was
 configured with, and the board kind is the one the platform reports (`application::BoardKind`). The staged

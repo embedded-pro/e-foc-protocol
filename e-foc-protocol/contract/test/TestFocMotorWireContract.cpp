@@ -476,10 +476,10 @@ TEST_F(FocMotorWireContractTest, a_select_control_mode_response_reaches_the_clie
     DeliverToClient();
 }
 
-TEST_F(FocMotorWireContractTest, the_contract_is_version_4_0)
+TEST_F(FocMotorWireContractTest, the_contract_is_version_4_1)
 {
     EXPECT_EQ(4, can::focContractVersionMajor);
-    EXPECT_EQ(0, can::focContractVersionMinor);
+    EXPECT_EQ(1, can::focContractVersionMinor);
 }
 
 TEST_F(FocMotorWireContractTest, a_ready_telemetry_status_frame_carries_state_five)
@@ -988,4 +988,39 @@ TEST_F(FocMotorWireContractTest, the_maintenance_commands_reach_their_handlers_a
     DeliverToServer();
     ASSERT_TRUE(ackSpy.last.has_value());
     EXPECT_EQ(services::CanAckStatus::success, ackSpy.last->status);
+}
+
+TEST_F(FocMotorWireContractTest, the_interlock_settings_are_on_or_off)
+{
+    for (auto [parameter, id] : { std::pair{ can::FocParameter::enableInput, uint8_t{ 0x77 } }, std::pair{ can::FocParameter::externalFaultInput, uint8_t{ 0x78 } } })
+    {
+        const auto descriptor = can::FindParameter(parameter);
+
+        ASSERT_TRUE(descriptor.has_value());
+        EXPECT_EQ(id, static_cast<uint8_t>(parameter));
+        EXPECT_TRUE(can::IsAcceptableParameterValue(*descriptor, 0.0f));
+        EXPECT_TRUE(can::IsAcceptableParameterValue(*descriptor, 1.0f));
+        EXPECT_FALSE(can::IsAcceptableParameterValue(*descriptor, 0.5f));
+        EXPECT_FALSE(can::IsAcceptableParameterValue(*descriptor, 2.0f));
+    }
+}
+
+TEST_F(FocMotorWireContractTest, the_interlock_states_are_read_only)
+{
+    for (auto [parameter, id] : { std::pair{ can::FocParameter::enableInputState, uint8_t{ 0xC3 } }, std::pair{ can::FocParameter::externalFaultInputState, uint8_t{ 0xC4 } } })
+    {
+        const auto descriptor = can::FindParameter(parameter);
+
+        ASSERT_TRUE(descriptor.has_value());
+        EXPECT_EQ(id, static_cast<uint8_t>(parameter));
+        EXPECT_TRUE(descriptor->readOnly);
+        EXPECT_EQ(2.0f, descriptor->maximum);
+    }
+}
+
+TEST_F(FocMotorWireContractTest, an_external_fault_is_broadcast_as_code_fourteen)
+{
+    server.BroadcastFaultStatus(can::FocFaultCode::externalFault);
+
+    EXPECT_EQ(Bytes({ static_cast<uint8_t>(can::FocMotorState::fault), 14 }), respondedMessage);
 }

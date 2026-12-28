@@ -2,9 +2,9 @@
 title: "FOC Motor Wire Contract"
 type: design
 status: draft
-version: 0.1.2
+version: 0.1.3
 component: wire-contract
-date: 2026-12-27
+date: 2026-12-28
 ---
 
 | Field     | Value                   |
@@ -12,9 +12,9 @@ date: 2026-12-27
 | Title     | FOC Motor Wire Contract |
 | Type      | design                  |
 | Status    | draft                   |
-| Version   | 0.1.2                   |
+| Version   | 0.1.3                   |
 | Component | wire-contract           |
-| Date      | 2026-12-27              |
+| Date      | 2026-12-28              |
 
 > **IMPORTANT — Implementation-blind document**: This document describes *behavior, structure, and
 > responsibilities* WITHOUT referencing code. **No code blocks using programming languages (C++, C,
@@ -114,6 +114,27 @@ The streamed position of `TelemetryCurrents` stays the angle within the turn, in
 electrical waveforms, which repeat every turn. `positionWindow`, `followingErrorWindow` and
 `supervisionPositionError` keep their ranges; in linear mode the position error is no longer folded to half a
 turn, so an error above π is reached and every threshold up to 3.2 rad can trip.
+
+**Contract 4.1 — interlock inputs.** Version 4.1 adds two stored settings, two read-only parameters and one fault
+code; nothing in 4.0 changes (e-foc `drive-interlock-inputs.md`).
+
+| ID     | Parameter            | Unit | Range            | Automatic | Takes effect |
+|--------|----------------------|------|------------------|-----------|--------------|
+| `0x77` | `enableInput`        | -    | 0 unused, 1 used | no        | immediately  |
+| `0x78` | `externalFaultInput` | -    | 0 unused, 1 used | no        | immediately  |
+
+| ID     | Parameter                 | Unit | Value                                                   | Automatic |
+|--------|---------------------------|------|---------------------------------------------------------|-----------|
+| `0xC3` | `enableInputState`        | -    | `0` not used, `1` low: the drive must not run, `2` high | no        |
+| `0xC4` | `externalFaultInputState` | -    | `0` not used, `1` low: fault, `2` high                  | no        |
+
+| `FocFaultCode`  | Value | `state_machine::FaultCode` | Raised by                                                |
+|-----------------|-------|----------------------------|----------------------------------------------------------|
+| `externalFault` | 14    | `externalFault`            | External fault input (e-foc `drive-interlock-inputs.md`) |
+
+On a board without the inputs both settings and both states read `0`, and a write of `1` is refused with category
+error `invalidParameters`. While the enable input is low, a command that would drive the motor is acknowledged
+`invalidState`.
 
 **Contract 3.0 — one form per command.** Version 3.0 removes every message that duplicated another one, so
 each quantity has one way onto the wire. The identifiers of the removed messages are retired and never reused.
@@ -712,7 +733,7 @@ documentation. Because every decode is length-exact, a frame built from the exam
 | `0x12` / `0x92`               | contract version query and response                        | absent                 | the example has no versioning                                                               |
 | `0x13`–`0x16`, `0x93`, `0x96` | algorithm selection and numbered parameters                | absent                 | the example has one fixed law per loop and no parameter access                              |
 | category error `6`            | `invalidParameters`                                        | absent                 | a model-based algorithm or setting can be refused for the motor model it would run on       |
-| `0x17`–`0x19`, `0x80`–`0xC2`  | commissioning commands and read-only values                | absent                 | a client commissions and diagnoses the drive without a serial connection                    |
+| `0x17`–`0x19`, `0x80`–`0xC4`  | commissioning commands and read-only values                | absent                 | a client commissions and diagnoses the drive without a serial connection                    |
 | `0x88`                        | retired, never reused                                      | `TelemetryElectrical`  | the bus voltage is measured once at start-up, so a live bus-voltage field would be stale    |
 | `0x8A`                        | `TelemetryCurrents` stream                                 | absent                 | a host rebuilds the current and position waveforms from a stream at up to 1 kHz             |
 

@@ -18,7 +18,7 @@
 namespace can
 {
     static constexpr uint8_t focContractVersionMajor = 4;
-    static constexpr uint8_t focContractVersionMinor = 0;
+    static constexpr uint8_t focContractVersionMinor = 1;
 
     constexpr bool IsCompatibleContract(uint8_t major, uint8_t minor)
     {
@@ -264,7 +264,7 @@ namespace can
 
     inline constexpr float focMaxReading{ std::numeric_limits<float>::max() };
 
-    inline constexpr std::array<ParameterDescriptor, 91> focParameters{ {
+    inline constexpr std::array<ParameterDescriptor, 95> focParameters{ {
         { FocParameter::currentBandwidth, "currentBandwidth", "rad/s", foc::CommandLimits::minBandwidth, foc::CommandLimits::maxCurrentBandwidth, false, true },
         { FocParameter::currentSwitchingGain, "currentSwitchingGain", "A", 0.0f, foc::CommandLimits::maxSwitchingGain, false, false },
         { FocParameter::currentBoundaryLayer, "currentBoundaryLayer", "A", foc::CommandLimits::minBoundaryLayer, foc::CommandLimits::maxBoundaryLayer, false, false },
@@ -356,6 +356,10 @@ namespace can
         { FocParameter::recalibrationsStored, "recalibrationsStored", "-", 0.0f, focMaxReading, true, false, true },
         { FocParameter::homingRequired, "homingRequired", "-", 0.0f, 1.0f, true, false },
         { FocParameter::positionCircular, "positionCircular", "-", 0.0f, 1.0f, true, false },
+        { FocParameter::enableInput, "enableInput", "-", 0.0f, 1.0f, true, false },
+        { FocParameter::externalFaultInput, "externalFaultInput", "-", 0.0f, 1.0f, true, false },
+        { FocParameter::enableInputState, "enableInputState", "-", 0.0f, 2.0f, true, false, true },
+        { FocParameter::externalFaultInputState, "externalFaultInputState", "-", 0.0f, 2.0f, true, false, true },
     } };
 
     constexpr std::optional<ParameterDescriptor> FindParameter(uint8_t id)

@@ -82,7 +82,8 @@ namespace can
         overSpeed = 10,
         followingError = 11,
         commandTimeout = 12,
-        positionLimit = 13
+        positionLimit = 13,
+        externalFault = 14
     };
 
     enum class FocMotorCategoryError : uint8_t
@@ -187,6 +188,8 @@ namespace can
         supervisionStillExcursion = 0x74,
         stallDetection = 0x75,
         recalibrationMode = 0x76,
+        enableInput = 0x77,
+        externalFaultInput = 0x78,
         currentOffsetA = 0x80,
         currentOffsetB = 0x81,
         currentOffsetC = 0x82,
@@ -220,7 +223,9 @@ namespace can
         stagedVersionPatch = 0xB7,
         targetReached = 0xC0,
         windingTemperature = 0xC1,
-        homed = 0xC2
+        homed = 0xC2,
+        enableInputState = 0xC3,
+        externalFaultInputState = 0xC4
     };
 
     enum class FocSetpointKind : uint8_t
